@@ -1,0 +1,36 @@
+
+{% extends "base.html" %}
+
+{% block title %}Заказ оформлен{% endblock %}
+
+{% block content %}
+<div class="order-success">
+    <h1>Заказ №{{ order.id }} оформлен!</h1>
+
+    <p>Спасибо за покупку.</p>
+
+    <h3>Информация о заказе</h3>
+
+    <p>Получатель: {{ order.full_name }}</p>
+    <p>Адрес: {{ order.address }}</p>
+    <p>Зона доставки: {{ order.delivery_zone.name }}</p>
+
+    <h3>Расчёт стоимости</h3>
+
+    <p>Товары: {{ order.items_total }} ₽</p>
+
+{% if order.promo_code %}
+    <p>Промокод: {{ order.promo_code.code }}</p>
+    <p>Скидка: −{{ order.discount_amount }} ₽</p>
+{% endif %}
+
+    <p>Доставка: {{ order.delivery_cost }} ₽</p>
+    <p>Сборка: {{ order.assembly_cost }} ₽</p>
+
+    <h2>Итого: {{ order.total_cost }} ₽</h2>
+
+    <a href="{% url 'catalog:product_list' %}">
+        Вернуться в каталог
+    </a>
+</div>
+{% endblock %}

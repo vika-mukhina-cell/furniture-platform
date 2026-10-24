@@ -1,0 +1,102 @@
+
+{% extends "base.html" %}
+
+{% block title %}Управление заказами{% endblock %}
+
+{% block content %}
+<div class="manager-page">
+
+    <div class="manager-heading">
+        <div>
+            <h1>Управление заказами</h1>
+            <p>Панель менеджера мебельного магазина</p>
+        </div>
+        <span class="manager-tag">MANAGER</span>
+    </div>
+
+    <form method="get" class="manager-filter">
+        <label for="status">Статус заказа</label>
+
+        <select name="status" id="status">
+            <option value="">Все заказы</option>
+
+            {% for value, label in statuses %}
+                <option value="{{ value }}"
+                    {% if selected_status == value %}selected{% endif %}>
+                    {{ label }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <button type="submit">Показать</button>
+    </form>
+
+    <div class="manager-table-wrap">
+        <table class="manager-table">
+            <thead>
+                <tr>
+                    <th>Заказ</th>
+                    <th>Покупатель</th>
+                    <th>Дата</th>
+                    <th>Сумма</th>
+                    <th>Статус</th>
+                    <th>Действие</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for order in orders %}
+                    <tr>
+                        <td><strong>№{{ order.id }}</strong></td>
+                        <td>{{ order.user.username }}</td>
+                        <td>{{ order.created_at|date:"d.m.Y H:i" }}</td>
+                        <td><strong>{{ order.total_cost }} ₽</strong></td>
+
+                        <td>
+                            <span class="order-status status-{{ order.status }}">
+                                {{ order.get_status_display }}
+                            </span>
+                        </td>
+
+                        <td>
+                            {% if order.status == "new" %}
+                                <form method="post"
+                                      action="{% url 'orders:manager_change_status' order.id %}">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="status" value="processing">
+                                    <button type="submit">В обработку</button>
+                                </form>
+
+                            {% elif order.status == "processing" %}
+                                <form method="post"
+                                      action="{% url 'orders:manager_change_status' order.id %}">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="status" value="shipped">
+                                    <button type="submit">Отправить</button>
+                                </form>
+
+                            {% elif order.status == "shipped" %}
+                                <form method="post"
+                                      action="{% url 'orders:manager_change_status' order.id %}">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="status" value="completed">
+                                    <button type="submit">Завершить</button>
+                                </form>
+
+                            {% else %}
+                                <span class="manager-no-action">—</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+
+                {% empty %}
+                    <tr>
+                        <td colspan="6">Заказов пока нет.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</div>
+{% endblock %}

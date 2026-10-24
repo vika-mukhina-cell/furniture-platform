@@ -1,0 +1,50 @@
+
+{% extends "base.html" %}
+
+{% block title %}Регистрация — Мебельный магазин{% endblock %}
+
+{% block content %}
+<div class="auth-page">
+
+    <h1>Регистрация</h1>
+
+    <p>
+        Создайте аккаунт, чтобы оформлять заказы
+        и отслеживать покупки.
+    </p>
+
+    <form method="post">
+        {% csrf_token %}
+
+        {% for field in form %}
+            <div class="form-group">
+                <label for="{{ field.id_for_label }}">
+                    {{ field.label }}
+                </label>
+
+                {{ field }}
+
+                {% if field.help_text %}
+                    <div class="form-help">
+                        {{ field.help_text }}
+                    </div>
+                {% endif %}
+
+                {% for error in field.errors %}
+                    <p class="form-error">{{ error }}</p>
+                {% endfor %}
+            </div>
+        {% endfor %}
+
+        <button type="submit">
+            Зарегистрироваться
+        </button>
+    </form>
+
+    <p>
+        Уже есть аккаунт?
+        <a href="{% url 'login' %}">Войти</a>
+    </p>
+
+</div>
+{% endblock %}

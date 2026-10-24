@@ -1,0 +1,158 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ product.name }} — Мебельный магазин{% endblock %}
+
+{% block content %}
+<div class="product-page">
+
+    <a href="{% url 'catalog:product_list' %}" class="back-link">
+        ← Вернуться в каталог
+    </a>
+
+    <div class="product-detail-grid">
+
+        <div class="product-photo">
+            {% if product.image %}
+                <img src="{{ product.image.url }}"
+                     alt="{{ product.name }}">
+            {% else %}
+                <div class="photo-placeholder">
+                    Нет фотографии
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="product-info">
+
+            <p class="product-category">
+                {{ product.category.name }}
+            </p>
+
+            <h1>{{ product.name }}</h1>
+
+            <p class="product-description">
+                {{ product.description }}
+            </p>
+
+            <h3>Выберите материал и цвет</h3>
+
+            {% if variants %}
+
+                <label for="variant-select">
+                    Вариант исполнения
+                </label>
+
+                <select id="variant-select" class="variant-select">
+                    {% for variant in variants %}
+                        <option
+                            value="{{ variant.id }}"
+                          data-price="{{ variant.price|floatformat:'2u' }}"
+                            data-stock="{{ variant.stock }}"
+                        >
+                            {{ variant.material.name }} —
+                            {{ variant.color }}
+                            ({{ variant.price }} ₽)
+                        </option>
+                    {% endfor %}
+                </select>
+
+                <div class="selected-price">
+                    <span>Цена:</span>
+                    <strong id="current-price">
+                        {{ variants.0.price }} ₽
+                    </strong>
+                </div>
+
+                <p id="stock-info" class="stock-info">
+                    В наличии: {{ variants.0.stock }} шт.
+                </p>
+
+<form id="add-to-cart-form" method="post"
+      action="{% url 'cart:cart_add' variants.0.id %}">
+    {% csrf_token %}
+
+    <label for="quantity">Количество:</label>
+    <input
+        type="number"
+        id="quantity"
+        name="quantity"
+        value="1"
+        min="1"
+        max="{{ variants.0.stock }}"
+        required
+    >
+
+    <button type="submit" id="add-to-cart-button">
+        Добавить в корзину
+    </button>
+</form>
+
+
+                <p class="product-note">
+                    Стоимость доставки и сборки рассчитывается
+                    при оформлении заказа.
+                </p>
+
+            {% else %}
+                <p>Для этого товара пока нет вариантов исполнения.</p>
+            {% endif %}
+
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const select = document.getElementById("variant-select");
+
+    if (!select) {
+        return;
+    }
+
+    const priceElement = document.getElementById("current-price");
+    const stockElement = document.getElementById("stock-info");
+
+    function updateVariant() {
+        const option = select.options[select.selectedIndex];
+
+        const price = Number(option.dataset.price.replace(",", "."));
+        const stock = Number(option.dataset.stock);
+
+        const form = document.getElementById("add-to-cart-form");
+        const quantityInput = document.getElementById("quantity");
+        const addButton = document.getElementById("add-to-cart-button");
+
+        form.action = "/cart/add/" + option.value + "/";
+        quantityInput.max = stock;
+
+        if (stock > 0) {
+            addButton.disabled = false;
+            quantityInput.disabled = false;
+        } else {
+            addButton.disabled = true;
+            quantityInput.disabled = true;
+        }
+
+        quantityInput.value = 1;
+
+
+        priceElement.textContent =
+            price.toLocaleString("ru-RU", {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            }) + " ₽";
+
+        if (stock > 0) {
+            stockElement.textContent =
+                "В наличии: " + stock + " шт.";
+        } else {
+            stockElement.textContent = "Нет в наличии";
+        }
+    }
+
+    select.addEventListener("change", updateVariant);
+    updateVariant();
+});
+</script>
+{% endblock %}

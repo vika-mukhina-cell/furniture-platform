@@ -1,0 +1,59 @@
+
+{% extends "base.html" %}
+
+{% block title %}Мои заказы{% endblock %}
+
+{% block content %}
+
+<div class="orders-page">
+    <h1>Мои заказы</h1>
+    <p class="orders-subtitle">
+        Здесь хранится история всех ваших покупок.
+    </p>
+
+    {% for order in orders %}
+        <div class="order-card">
+
+            <div class="order-card-header">
+                <div>
+                    <h3>Заказ №{{ order.id }}</h3>
+                    <p>
+                        {{ order.created_at|date:"d.m.Y H:i" }}
+                    </p>
+                </div>
+
+                <span class="order-status status-{{ order.status }}">
+                    {{ order.get_status_display }}
+                </span>
+            </div>
+
+            <div class="order-card-bottom">
+                <div>
+                    <span class="order-label">Сумма заказа</span>
+                    <div class="order-price">
+                        {{ order.total_cost }} ₽
+                    </div>
+                </div>
+
+                <a href="{% url 'orders:detail' order.id %}"
+                   class="order-link">
+                    Подробнее →
+                </a>
+            </div>
+
+        </div>
+
+    {% empty %}
+
+        <div class="orders-empty">
+            <h2>У вас пока нет заказов</h2>
+            <p>Самое время выбрать что-нибудь для дома!</p>
+            <a href="/" class="order-link">
+                Перейти в каталог →
+            </a>
+        </div>
+
+    {% endfor %}
+</div>
+
+{% endblock %}

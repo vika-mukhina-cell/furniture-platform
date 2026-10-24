@@ -1,0 +1,105 @@
+
+{% extends "base.html" %}
+
+{% block title %}Заказ №{{ order.id }}{% endblock %}
+
+{% block content %}
+
+<div class="orders-page">
+
+    <a href="{% url 'orders:history' %}"
+       class="back-link">
+        ← Все мои заказы
+    </a>
+
+    <h1>Заказ №{{ order.id }}</h1>
+
+    <div class="order-card">
+
+        <div class="order-card-header">
+            <div>
+                <h3>Информация о заказе</h3>
+                <p>
+                    Оформлен:
+                    {{ order.created_at|date:"d.m.Y H:i" }}
+                </p>
+            </div>
+
+            <span class="order-status status-{{ order.status }}">
+                {{ order.get_status_display }}
+            </span>
+        </div>
+
+        <h3>Состав заказа</h3>
+
+        {% for item in order.items.all %}
+            <div class="order-item-row">
+                <div>
+                    <strong>{{ item.product_name }}</strong>
+                    <p>
+                        {{ item.material_name }},
+                        {{ item.color }}
+                    </p>
+                    <p>Количество: {{ item.quantity }} шт.</p>
+                </div>
+
+                <strong>{{ item.price }} ₽/шт.</strong>
+            </div>
+        {% endfor %}
+
+        <h3>Доставка</h3>
+        <p>Зона: {{ order.delivery_zone.name }}</p>
+        <p>Стоимость: {{ order.delivery_cost }} ₽</p>
+
+        <h3>Стоимость</h3>
+
+        <div class="order-summary-row">
+            <span>Товары</span>
+            <strong>{{ order.items_total }} ₽</strong>
+        </div>
+
+        {% if order.promo_code %}
+            <div class="order-summary-row">
+                <span>
+                    Промокод {{ order.promo_code.code }}
+                </span>
+                <strong>−{{ order.discount_amount }} ₽</strong>
+            </div>
+        {% endif %}
+
+        <div class="order-summary-row">
+            <span>Доставка</span>
+            <strong>{{ order.delivery_cost }} ₽</strong>
+        </div>
+
+        <div class="order-summary-row">
+            <span>Сборка мебели</span>
+            <strong>{{ order.assembly_cost }} ₽</strong>
+        </div>
+
+        <div class="order-total">
+            <span>Итого</span>
+            <strong>{{ order.total_cost }} ₽</strong>
+        </div>
+
+{% if order.status == "new" or order.status == "processing" %}
+    <form
+        method="post"
+        action="{% url 'orders:cancel' order.id %}"
+        class="cancel-order-form"
+        onsubmit="return confirm('Вы уверены, что хотите отменить заказ?');"
+    >
+        {% csrf_token %}
+
+        <button type="submit" class="cancel-order-button">
+            Отменить заказ
+        </button>
+    </form>
+{% endif %}
+
+
+    </div>
+
+</div>
+
+{% endblock %}

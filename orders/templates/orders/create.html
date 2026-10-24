@@ -1,0 +1,52 @@
+
+{% extends "base.html" %}
+
+{% block title %}Оформление заказа{% endblock %}
+
+{% block content %}
+<div class="checkout-page">
+    <h1>Оформление заказа</h1>
+
+    <h2>Ваши товары</h2>
+
+    {% for item in cart %}
+        <div class="checkout-item">
+            <strong>{{ item.variant.product.name }}</strong>
+
+            <p>
+                {{ item.variant.material.name }},
+                {{ item.variant.color }}
+            </p>
+
+            <p>
+                {{ item.quantity }} шт. × {{ item.price }} ₽
+            </p>
+
+            <p>Сумма: {{ item.total_price }} ₽</p>
+        </div>
+    {% endfor %}
+
+    <h3>Стоимость товаров: {{ cart.get_total_price }} ₽</h3>
+
+    <p>
+        Доставка бесплатная при стоимости товаров
+        от 50 000 ₽.
+    </p>
+
+    <p>
+        Сборка мебели по желанию — 10% от стоимости товаров.
+    </p>
+
+    <h2>Данные получателя</h2>
+
+    <form method="post">
+        {% csrf_token %}
+
+        {{ form.as_p }}
+
+        <button type="submit">
+            Подтвердить заказ
+        </button>
+    </form>
+</div>
+{% endblock %}

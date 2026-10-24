@@ -1,0 +1,108 @@
+
+{% extends "base.html" %}
+
+{% block title %}Корзина — Мебельный магазин{% endblock %}
+
+{% block content %}
+<h1>Корзина</h1>
+
+{% if cart|length %}
+
+    {% for item in cart %}
+        <div class="cart-item">
+            <h3>{{ item.variant.product.name }}</h3>
+
+            <p>
+                {{ item.variant.material.name }},
+                {{ item.variant.color }}
+            </p>
+
+            <p>Цена: {{ item.price }} ₽</p>
+            <p>Сумма: {{ item.total_price }} ₽</p>
+
+            <form method="post"
+                  action="{% url 'cart:cart_update' item.variant.id %}">
+                {% csrf_token %}
+
+                <input
+                    type="number"
+                    name="quantity"
+                    min="0"
+                    max="{{ item.variant.stock }}"
+                    value="{{ item.quantity }}"
+                >
+
+                <button type="submit">
+                    Обновить
+                </button>
+            </form>
+
+            <form method="post"
+                  action="{% url 'cart:cart_remove' item.variant.id %}">
+                {% csrf_token %}
+                <button type="submit">
+                    Удалить
+                </button>
+            </form>
+        </div>
+    {% endfor %}
+
+
+<h2>Промокод</h2>
+
+{% if promo %}
+    <p>
+        Применён промокод:
+        <strong>{{ promo.code }}</strong>
+    </p>
+
+    <form method="post"
+          action="{% url 'cart:promo_remove' %}">
+        {% csrf_token %}
+        <button type="submit">
+            Удалить промокод
+        </button>
+    </form>
+{% else %}
+    <form method="post"
+          action="{% url 'cart:promo_apply' %}">
+        {% csrf_token %}
+
+        <input
+            type="text"
+            name="promo_code"
+            placeholder="Введите промокод"
+            required
+        >
+
+        <button type="submit">
+            Применить
+        </button>
+    </form>
+{% endif %}
+
+<h3>Стоимость товаров: {{ cart.get_total_price }} ₽</h3>
+
+{% if discount > 0 %}
+    <p>Скидка: −{{ discount }} ₽</p>
+{% endif %}
+
+<h2>Итого со скидкой: {{ total_after_discount }} ₽</h2>
+
+    <a href="{% url 'orders:order_create' %}">
+    Перейти к оформлению заказа
+</a>
+
+    <p>
+        Стоимость доставки, сборки и скидки
+        будут рассчитаны при оформлении заказа.
+    </p>
+
+{% else %}
+    <p>Ваша корзина пока пуста.</p>
+{% endif %}
+
+<a href="{% url 'catalog:product_list' %}">
+    ← Продолжить покупки
+</a>
+{% endblock %}

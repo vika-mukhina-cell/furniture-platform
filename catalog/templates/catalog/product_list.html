@@ -1,0 +1,117 @@
+
+{% extends "base.html" %}
+
+{% block title %}Каталог мебели{% endblock %}
+
+{% block content %}
+<h1>{% if category %}{{ category.name }}{% else %}Каталог мебели{% endif %}</h1>
+
+<div class="layout">
+    <aside class="sidebar">
+        <h3>Категории</h3>
+        <a href="{% url 'catalog:product_list' %}">Все товары</a>
+        {% for item in categories %}
+            <a href="{{ item.get_absolute_url }}">{{ item.name }}</a>
+        {% endfor %}
+    </aside>
+
+    <section class="catalog">
+        <form method="get" class="filters">
+
+<select name="material">
+    <option value="">Все материалы</option>
+    {% for material in materials %}
+        <option value="{{ material.id }}"
+            {% if selected_material == material.id|stringformat:"s" %}
+                selected
+            {% endif %}>
+            {{ material.name }}
+        </option>
+    {% endfor %}
+</select>
+
+<input
+    type="number"
+    name="min_price"
+    min="0"
+    step="0.01"
+    placeholder="Цена от, ₽"
+    value="{{ min_price }}"
+>
+
+<input
+    type="number"
+    name="max_price"
+    min="0"
+    step="0.01"
+    placeholder="Цена до, ₽"
+    value="{{ max_price }}"
+>
+
+            <input type="search" name="q" value="{{ query }}"
+                   placeholder="Поиск мебели">
+
+            <select name="sort">
+                <option value="name" {% if sort == "name" %}selected{% endif %}>По названию</option>
+                <option value="price" {% if sort == "price" %}selected{% endif %}>Сначала дешёвые</option>
+                <option value="-price" {% if sort == "-price" %}selected{% endif %}>Сначала дорогие</option>
+            </select>
+
+            <button type="submit">Найти</button>
+        </form>
+
+        <div class="products">
+            {% for product in page_obj %}
+                <article class="product-card">
+                    <a href="{{ product.get_absolute_url }}">
+                        {% if product.image %}
+                            <img src="{{ product.image.url }}" alt="{{ product.name }}">
+                        {% else %}
+                            <div class="no-image">Нет фотографии</div>
+                        {% endif %}
+                        <h3>{{ product.name }}</h3>
+                    </a>
+
+                    <p>{{ product.category.name }}</p>
+                    <strong>{{ product.price }} ₽</strong>
+
+                    {% if product.in_stock %}
+                        <p class="available">В наличии: {{ product.total_stock }}</p>
+                    {% else %}
+                        <p>Нет в наличии</p>
+                    {% endif %}
+                </article>
+            {% empty %}
+                <p>Товары пока не добавлены.</p>
+            {% endfor %}
+        </div>
+
+
+{% if page_obj.has_other_pages %}
+    <div class="pagination">
+
+        {% if page_obj.has_previous %}
+            <a href="?page={{ page_obj.previous_page_number }}&amp;{{ filter_query }}">
+                ← Назад
+            </a>
+        {% endif %}
+
+        <span>
+            Страница {{ page_obj.number }}
+            из {{ page_obj.paginator.num_pages }}
+        </span>
+
+        {% if page_obj.has_next %}
+            <a href="?page={{ page_obj.next_page_number }}&amp;{{ filter_query }}">
+                Вперёд →
+            </a>
+        {% endif %}
+
+    </div>
+{% endif %}
+
+
+
+    </section>
+</div>
+{% endblock %}
