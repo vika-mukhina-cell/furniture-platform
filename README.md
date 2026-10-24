@@ -63,3 +63,15 @@ python manage.py test orders.tests.test_shop
 ## Технологии
 
 Python, Django, SQLite, HTML, CSS, JavaScript.
+
+## Демонстрационные аккаунты
+
+Покупатель:
+- Логин: demo_buyer
+- Пароль: DemoBuyer2026!
+
+Менеджер:
+- Логин: demo_manager
+- Пароль: DemoManager2026!
+
+Аккаунты создаются командой python manage.py seed_demo.
