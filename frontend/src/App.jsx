@@ -1,3 +1,7 @@
+import StaffProductEdit from './pages/staff/StaffProductEdit.jsx'
+import StaffProducts from './pages/staff/StaffProducts.jsx'
+import StaffOrders from './pages/staff/StaffOrders.jsx'
+import StaffHome from './pages/staff/StaffHome.jsx'
 import RequireStaff from './components/RequireStaff.jsx'
 import StaffLayout from './pages/staff/StaffLayout.jsx'
 import StaffPlaceholder from './pages/staff/StaffPlaceholder.jsx'
@@ -22,11 +26,11 @@ function App() {
     <Routes>
       <Route element={<RequireStaff />}>
         <Route path="staff" element={<StaffLayout />}>
-          <Route index element={<StaffPlaceholder title="Рабочее место менеджера" />} />
-          <Route path="orders" element={<StaffPlaceholder title="Управление заказами" />} />
-          <Route path="products" element={<StaffPlaceholder title="Управление каталогом" />} />
-          <Route path="products/new" element={<StaffPlaceholder title="Добавление товара" />} />
-          <Route path="products/:productId/edit" element={<StaffPlaceholder title="Редактирование товара" />} />
+          <Route index element={<StaffHome />} />
+          <Route path="orders" element={<StaffOrders />} />
+          <Route path="products" element={<StaffProducts />} />
+          <Route path="products/new" element={<StaffProductEdit />} />
+          <Route path="products/:productId/edit" element={<StaffProductEdit />} />
           <Route path="promos" element={<StaffPlaceholder title="Управление промокодами" />} />
         </Route>
       </Route>

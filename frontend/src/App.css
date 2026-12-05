@@ -603,3 +603,17 @@ a.title-link:hover {
 .furniture-domain-filters { display: flex; flex-wrap: wrap; gap: 12px; margin: 12px 0; }
 .furniture-domain-filters label { flex: 1 1 160px; min-width: 0; display: grid; gap: 6px; }
 .furniture-domain-filters select { width: 100%; max-width: 100%; box-sizing: border-box; }
+
+
+/* Staff workspace */
+.staff-panel { width: min(1120px,100%); margin: 0 auto; padding: 16px; box-sizing: border-box; }
+.staff-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr)); gap:14px; }
+.staff-tile { display:block; margin:12px 0; padding:16px; border:1px solid #9ca3af; border-radius:12px; overflow-wrap:anywhere; min-width:0; }
+.staff-grid .staff-tile { margin:0; }
+.staff-tile h2 { font-size:1.15rem; margin-top:0; }
+.staff-product { display:flex; flex-wrap:wrap; gap:16px; align-items:center; }
+.staff-product img { width:120px; max-width:100%; aspect-ratio:3/2; object-fit:contain; }
+.staff-preview { display:block; width:240px; max-width:100%; object-fit:contain; }
+.staff-variant label,.staff-form label { display:grid; gap:5px; margin:10px 0; }
+.staff-panel input:not([type=checkbox]),.staff-panel select,.staff-panel textarea { max-width:100%; width:100%; box-sizing:border-box; }
+.staff-action { display:inline-block; padding:10px 14px; border:1px solid currentColor; border-radius:8px; }

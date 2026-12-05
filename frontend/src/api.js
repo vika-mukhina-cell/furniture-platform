@@ -12,7 +12,7 @@ export function setUnauthorizedHandler(handler) {
 
 async function send(path, { method = 'GET', body, auth = true } = {}) {
   const headers = {}
-  if (body !== undefined) headers['Content-Type'] = 'application/json'
+  if (body !== undefined && !(body instanceof FormData)) headers['Content-Type'] = 'application/json'
   const token = getAccessToken()
   if (auth && token) headers.Authorization = `Bearer ${token}`
   let response
@@ -20,7 +20,7 @@ async function send(path, { method = 'GET', body, auth = true } = {}) {
     response = await fetch(API_URL + path, {
       method,
       headers,
-      body: body === undefined ? undefined : JSON.stringify(body),
+      body: body === undefined ? undefined : body instanceof FormData ? body : JSON.stringify(body),
     })
   } catch {
     throw new Error(UNAVAILABLE)
@@ -167,3 +167,10 @@ export function fetchMaterials() {
 export function fetchColors() {
   return request('/api/catalog/colors/')
 }
+
+export function staffOrders(status = '') { return request(`/api/staff/orders/${status ? '?' + new URLSearchParams({ status }) : ''}`) }
+export function staffOrderStatus(id, status) { return request(`/api/staff/orders/${id}/status/`, { method: 'PATCH', body: { status } }) }
+export function staffProducts() { return request('/api/staff/products/') }
+export function staffProduct(id) { return request(`/api/staff/products/${id}/`) }
+export function saveStaffProduct(id, body) { return request(id ? `/api/staff/products/${id}/` : '/api/staff/products/', { method: id ? 'PATCH' : 'POST', body }) }
+export function saveStaffVariant(productId, id, body) { return request(`/api/staff/products/${productId}/variants/${id ? id + '/' : ''}`, { method: id ? 'PATCH' : 'POST', body }) }
