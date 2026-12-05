@@ -5,7 +5,12 @@ from django.urls import include, path
 
 from orders.promo_api import PromoCheckView
 
+from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
+from rest_framework.permissions import AllowAny
+
 urlpatterns = [
+    path("api/schema/", SpectacularAPIView.as_view(permission_classes=[AllowAny]), name="schema"),
+    path("api/docs/", SpectacularSwaggerView.as_view(url_name="schema", permission_classes=[AllowAny]), name="swagger-ui"),
     path("api/promo/check/", PromoCheckView.as_view()),
     path("api/staff/", include("orders.staff_api")),
     path("admin/", admin.site.urls),

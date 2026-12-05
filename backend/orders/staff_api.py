@@ -1,3 +1,4 @@
+from drf_spectacular.utils import extend_schema
 from decimal import Decimal
 from django.db import IntegrityError, transaction
 from django.shortcuts import get_object_or_404
@@ -39,6 +40,7 @@ class StaffOrderViewSet(viewsets.ReadOnlyModelViewSet):
             qs = qs.filter(status=self.request.query_params["status"])
         return qs
 
+    @extend_schema(request=StatusSerializer, responses=StaffOrderSerializer)
     @action(detail=True, methods=["patch"], url_path="status")
     def change_status(self, request, pk=None):
         order = self.get_object()
@@ -78,6 +80,7 @@ class StaffProductViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, mixi
     pagination_class = None
     queryset = Product.objects.select_related("category").prefetch_related("variants").order_by("name", "id")
 
+    @extend_schema(request=StaffVariantSerializer, responses={201: StaffVariantSerializer})
     @action(detail=True, methods=["post"], url_path="variants")
     def add_variant(self, request, pk=None):
         product = self.get_object()
@@ -90,6 +93,7 @@ class StaffProductViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, mixi
             raise serializers.ValidationError({"color": ["Такой материал и цвет уже существуют у товара."]}) from exc
         return Response(payload.data, status=status.HTTP_201_CREATED)
 
+    @extend_schema(request=StaffVariantSerializer, responses=StaffVariantSerializer)
     @action(detail=True, methods=["patch"], url_path=r"variants/(?P<variant_id>\d+)")
     def edit_variant(self, request, pk=None, variant_id=None):
         product = self.get_object()

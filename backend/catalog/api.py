@@ -1,3 +1,4 @@
+from drf_spectacular.utils import extend_schema
 from django.urls import path
 from rest_framework.views import APIView
 from rest_framework.response import Response
@@ -96,6 +97,7 @@ router.register("products", ProductViewSet)
 class ColorListView(APIView):
     permission_classes = [permissions.AllowAny]
 
+    @extend_schema(responses={200: {"type": "array", "items": {"type": "string"}}})
     def get(self, request):
         colors = ProductVariant.objects.filter(product__is_active=True).order_by("color").values_list("color", flat=True).distinct()
         return Response(list(colors))

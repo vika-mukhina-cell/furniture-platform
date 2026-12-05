@@ -1,3 +1,4 @@
+from drf_spectacular.utils import extend_schema
 from decimal import Decimal
 from rest_framework import serializers, viewsets, mixins
 from rest_framework.permissions import AllowAny
@@ -13,9 +14,16 @@ class PromoCheckSerializer(serializers.Serializer):
     items_total = serializers.DecimalField(max_digits=12, decimal_places=2, min_value=Decimal("0"))
 
 
+class PromoCheckResult(serializers.Serializer):
+    code = serializers.CharField()
+    discount_amount = serializers.DecimalField(max_digits=12, decimal_places=2)
+    min_order_amount = serializers.DecimalField(max_digits=12, decimal_places=2)
+
+
 class PromoCheckView(APIView):
     permission_classes = [AllowAny]
 
+    @extend_schema(request=PromoCheckSerializer, responses=PromoCheckResult)
     def post(self, request):
         payload = PromoCheckSerializer(data=request.data)
         payload.is_valid(raise_exception=True)
