@@ -1,3 +1,4 @@
+from .services import place_order
 
 from decimal import Decimal
 
@@ -31,128 +32,22 @@ def order_create(request):
 
         if form.is_valid():
             try:
-                with transaction.atomic():
-                    # Блокируем варианты мебели на время заказа.
-                    cart_items = list(cart)
-                    variant_ids = [
-                        item["variant"].id for item in cart_items
-                    ]
+                order_data = dict(form.cleaned_data)
+                order_data["promo_code"] = request.session.get("promo_code")
 
-                    locked_variants = {
-                        variant.id: variant
-                        for variant in ProductVariant.objects
-                        .select_for_update()
-                        .select_related("product", "material")
-                        .filter(id__in=variant_ids)
-                        .order_by("id")
+                lines = [
+                    {
+                        "variant_id": int(variant_id),
+                        "quantity": quantity,
                     }
+                    for variant_id, quantity in cart.cart.items()
+                ]
 
-                    items_total = Decimal("0.00")
-
-                    for item in cart_items:
-                        variant_id = item["variant"].id
-                        variant = locked_variants.get(variant_id)
-                        quantity = item["quantity"]
-
-                        if variant is None or not variant.product.is_active:
-                            raise ValueError(
-                                "Один из товаров больше недоступен."
-                            )
-
-                        if quantity > variant.stock:
-                            raise ValueError(
-                                f"Недостаточно товара: "
-                                f"{variant.product.name}. "
-                                f"Осталось {variant.stock} шт."
-                            )
-
-                        items_total += variant.price * quantity
-
-
-                    promo = None
-                    discount = Decimal("0.00")
-
-                    promo_code = request.session.get("promo_code")
-
-                    if promo_code:
-                        promo = validate_promo(
-                            promo_code,
-                            items_total
-                        )
-
-                        discount = calculate_discount(
-                            promo,
-                            items_total
-                        )
-
-                    order = form.save(commit=False)
-                    order.user = request.user
-
-                    order.items_total = items_total
-                    order.promo_code = promo
-                    order.discount_amount = discount
-
-                    if items_total >= FREE_DELIVERY_THRESHOLD:
-                        order.delivery_cost = Decimal("0.00")
-                    else:
-                        order.delivery_cost = order.delivery_zone.price
-
-                    if order.assembly_required:
-                        order.assembly_cost = (
-                            items_total * ASSEMBLY_RATE
-                        ).quantize(Decimal("0.01"))
-                    else:
-                        order.assembly_cost = Decimal("0.00")
-
-                    order.total_cost = (
-                        order.items_total
-                        - order.discount_amount
-                        + order.delivery_cost
-                        + order.assembly_cost
-                    )
-
-                    order.save()
-
-                    if promo is not None:
-                        updated = type(promo).objects.filter(
-                            pk=promo.pk,
-                            used_count__lt=F("usage_limit"),
-                        ).update(
-                            used_count=F("used_count") + 1
-                        )
-
-                        if updated != 1:
-                            raise ValueError(
-                                "Лимит использований промокода исчерпан."
-                            )
-
-
-                    for item in cart_items:
-                        variant = locked_variants[item["variant"].id]
-                        quantity = item["quantity"]
-
-                        OrderItem.objects.create(
-                            order=order,
-                            variant=variant,
-                            product_name=variant.product.name,
-                            material_name=variant.material.name,
-                            color=variant.color,
-                            price=variant.price,
-                            quantity=quantity,
-                        )
-
-                        # Уменьшаем остаток только если
-                        # на складе достаточно товара.
-                        updated = ProductVariant.objects.filter(
-                            pk=variant.pk,
-                            stock__gte=quantity
-                        ).update(stock=F("stock") - quantity)
-
-                        if updated != 1:
-                            raise ValueError(
-                                "Остатки изменились. "
-                                "Попробуйте оформить заказ ещё раз."
-                            )
+                order = place_order(
+                    request.user,
+                    order_data,
+                    lines,
+                )
 
                 cart.clear()
                 request.session.pop("promo_code", None)
