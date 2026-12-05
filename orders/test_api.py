@@ -1,0 +1,243 @@
+﻿from decimal import Decimal
+
+from rest_framework.test import APITestCase
+
+from accounts.models import User
+from catalog.models import (
+    Category,
+    Product,
+    Material,
+    ProductVariant,
+)
+
+from .models import Order, DeliveryZone
+
+
+class ShopApiTests(APITestCase):
+
+    @classmethod
+    def setUpTestData(cls):
+        category = Category.objects.create(
+            name="Столы",
+            slug="tables",
+        )
+
+        material = Material.objects.create(
+            name="Дуб"
+        )
+
+        cls.product = Product.objects.create(
+            category=category,
+            name="Стол",
+            slug="table",
+            price=Decimal("10000"),
+            stock=5,
+        )
+
+        cls.variant = ProductVariant.objects.create(
+            product=cls.product,
+            material=material,
+            color="Белый",
+            price=Decimal("10000"),
+            stock=5,
+        )
+
+        Product.objects.create(
+            category=category,
+            name="Скрытый товар",
+            slug="hidden",
+            price=Decimal("1000"),
+            is_active=False,
+        )
+
+        cls.zone = DeliveryZone.objects.create(
+            name="Город",
+            price=Decimal("500"),
+        )
+
+        cls.buyer = User.objects.create_user(
+            "anna",
+            password="test-pass-123",
+        )
+
+        cls.other = User.objects.create_user(
+            "boris",
+            password="test-pass-123",
+        )
+
+    def order_data(self, quantity):
+        return {
+            "full_name": "Анна Смирнова",
+            "phone": "+7 913 000-00-00",
+            "address": "Новосибирск",
+            "delivery_zone": self.zone.pk,
+            "assembly_required": False,
+            "comment": "",
+            "items": [
+                {
+                    "variant_id": self.variant.pk,
+                    "quantity": quantity,
+                }
+            ],
+        }
+
+    def order(self, quantity):
+        return self.client.post(
+            "/api/orders/",
+            self.order_data(quantity),
+            format="json",
+        )
+
+    def test_catalog_is_public_and_hides_inactive(self):
+        response = self.client.get(
+            "/api/catalog/products/"
+        )
+
+        self.assertEqual(response.status_code, 200)
+
+        self.assertEqual(
+            [p["title"] for p in response.data],
+            ["Стол"],
+        )
+
+        self.assertEqual(
+            response.data[0]["price"],
+            10000,
+        )
+
+        self.assertEqual(
+            response.data[0]["variants"][0]["id"],
+            self.variant.pk,
+        )
+
+    def test_token_and_me(self):
+        response = self.client.post(
+            "/api/auth/token/",
+            {
+                "username": "anna",
+                "password": "test-pass-123",
+            },
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("access", response.data)
+        self.assertIn("refresh", response.data)
+
+        self.client.credentials(
+            HTTP_AUTHORIZATION=(
+                f"Bearer {response.data['access']}"
+            )
+        )
+
+        me = self.client.get("/api/auth/me/")
+
+        self.assertEqual(me.status_code, 200)
+        self.assertEqual(me.data["username"], "anna")
+        self.assertEqual(me.data["role"], "buyer")
+
+    def test_register_validates_password(self):
+        response = self.client.post(
+            "/api/auth/register/",
+            {
+                "username": "ivan",
+                "password": "123",
+            },
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("password", response.data)
+
+    def test_orders_require_authentication(self):
+        response = self.order(1)
+        self.assertEqual(response.status_code, 401)
+
+    def test_order_uses_price_from_database_and_decreases_stock(self):
+        self.client.force_authenticate(self.buyer)
+
+        data = self.order_data(2)
+
+        data["items"][0]["price"] = 1
+        data["total_cost"] = 1
+        data["discount_amount"] = 20000
+        data["status"] = "completed"
+
+        response = self.client.post(
+            "/api/orders/",
+            data,
+            format="json",
+        )
+
+        self.assertEqual(
+            response.status_code,
+            201,
+            response.data,
+        )
+
+        self.assertEqual(
+            response.data["items_total"],
+            20000,
+        )
+
+        self.assertEqual(
+            response.data["total_price"],
+            20500,
+        )
+
+        self.assertEqual(
+            response.data["status"],
+            "new",
+        )
+
+        self.variant.refresh_from_db()
+
+        self.assertEqual(self.variant.stock, 3)
+
+        order = Order.objects.get(
+            pk=response.data["id"]
+        )
+
+        self.assertEqual(
+            order.items.first().price,
+            Decimal("10000"),
+        )
+
+    def test_out_of_stock_returns_400_and_creates_nothing(self):
+        self.client.force_authenticate(self.buyer)
+
+        response = self.order(6)
+
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("detail", response.data)
+        self.assertFalse(Order.objects.exists())
+
+        self.variant.refresh_from_db()
+        self.assertEqual(self.variant.stock, 5)
+
+    def test_user_sees_only_own_orders(self):
+        self.client.force_authenticate(self.buyer)
+
+        response = self.order(1)
+
+        self.assertEqual(
+            response.status_code,
+            201,
+            response.data,
+        )
+
+        order_id = response.data["id"]
+
+        self.client.force_authenticate(self.other)
+
+        self.assertEqual(
+            self.client.get("/api/orders/").data,
+            [],
+        )
+
+        self.assertEqual(
+            self.client.get(
+                f"/api/orders/{order_id}/"
+            ).status_code,
+            404,
+        )
