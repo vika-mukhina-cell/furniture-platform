@@ -96,17 +96,17 @@ class ShopApiTests(APITestCase):
         self.assertEqual(response.status_code, 200)
 
         self.assertEqual(
-            [p["title"] for p in response.data],
+            [p["title"] for p in response.data["results"]],
             ["Стол"],
         )
 
         self.assertEqual(
-            response.data[0]["price"],
+            response.data["results"][0]["price"],
             10000,
         )
 
         self.assertEqual(
-            response.data[0]["variants"][0]["id"],
+            response.data["results"][0]["variants"][0]["id"],
             self.variant.pk,
         )
 
@@ -295,3 +295,17 @@ class ShopApiTests(APITestCase):
         self.assertEqual(self.buyer.email, "anna@example.test")
         self.assertEqual(self.buyer.role, "buyer")
         self.assertEqual(self.buyer.username, "anna")
+
+    def test_catalog_search_and_pagination(self):
+        for number in range(10):
+            Product.objects.create(category=self.product.category, name=f"Стол {number}",
+                                   slug=f"extra-{number}", price=Decimal("10000"))
+        response = self.client.get("/api/catalog/products/", {"search": "СТОЛ", "page": 1})
+        self.assertEqual(response.status_code, 200, response.data)
+        self.assertEqual(response.data["count"], 11)
+        self.assertEqual(len(response.data["results"]), 8)
+        self.assertIsNotNone(response.data["next"])
+        response = self.client.get("/api/catalog/products/", {"search": "стол", "page": 2})
+        self.assertEqual(len(response.data["results"]), 3)
+        self.assertEqual(self.client.get("/api/catalog/categories/").status_code, 200)
+        self.assertEqual(self.client.get("/api/catalog/products/", {"page": 99}).status_code, 404)
