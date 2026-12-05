@@ -4,7 +4,7 @@ import StaffOrders from './pages/staff/StaffOrders.jsx'
 import StaffHome from './pages/staff/StaffHome.jsx'
 import RequireStaff from './components/RequireStaff.jsx'
 import StaffLayout from './pages/staff/StaffLayout.jsx'
-import StaffPlaceholder from './pages/staff/StaffPlaceholder.jsx'
+import StaffPromos from './pages/staff/StaffPromos.jsx'
 import ForbiddenPage from './pages/ForbiddenPage.jsx'
 import ProfilePage from './pages/ProfilePage.jsx'
 import MyOrdersPage from './pages/MyOrdersPage.jsx'
@@ -31,7 +31,7 @@ function App() {
           <Route path="products" element={<StaffProducts />} />
           <Route path="products/new" element={<StaffProductEdit />} />
           <Route path="products/:productId/edit" element={<StaffProductEdit />} />
-          <Route path="promos" element={<StaffPlaceholder title="Управление промокодами" />} />
+          <Route path="promos" element={<StaffPromos />} />
         </Route>
       </Route>
       <Route element={<Layout />}>

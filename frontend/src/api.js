@@ -174,3 +174,7 @@ export function staffProducts() { return request('/api/staff/products/') }
 export function staffProduct(id) { return request(`/api/staff/products/${id}/`) }
 export function saveStaffProduct(id, body) { return request(id ? `/api/staff/products/${id}/` : '/api/staff/products/', { method: id ? 'PATCH' : 'POST', body }) }
 export function saveStaffVariant(productId, id, body) { return request(`/api/staff/products/${productId}/variants/${id ? id + '/' : ''}`, { method: id ? 'PATCH' : 'POST', body }) }
+
+export function checkPromo(code, total) { return request('/api/promo/check/', { method: 'POST', body: { code, items_total: Number(total).toFixed(2) }, auth: false }) }
+export function staffPromos() { return request('/api/staff/promos/') }
+export function saveStaffPromo(id, body) { return request(id ? `/api/staff/promos/${id}/` : '/api/staff/promos/', { method: id ? 'PATCH' : 'POST', body }) }

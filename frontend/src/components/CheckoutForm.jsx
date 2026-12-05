@@ -1,12 +1,13 @@
 import FieldError from './FieldError.jsx'
 import { useEffect, useState } from 'react'
 import { fetchDeliveryZones } from '../api.js'
+import { loadPromo } from '../utils/promoStorage.js'
 import { formatPrice } from '../utils/format.js'
 import { useAuth } from '../context/AuthContext.js'
 
 function CheckoutForm({ total, isSubmitting, submitError, serverErrors = {}, onSubmit, onCancel }) {
   const { user } = useAuth()
-  const [form, setForm] = useState(() => ({ full_name: [user?.first_name, user?.last_name].filter(Boolean).join(' '), phone: '', address: '', delivery_zone: '', assembly_required: false, promo_code: '', comment: '' }))
+  const [form, setForm] = useState(() => ({ full_name: [user?.first_name, user?.last_name].filter(Boolean).join(' '), phone: '', address: '', delivery_zone: '', assembly_required: false, promo_code: loadPromo(), comment: '' }))
   const [zones, setZones] = useState(null)
   const [zoneError, setZoneError] = useState(null)
   const [attempt, setAttempt] = useState(0)

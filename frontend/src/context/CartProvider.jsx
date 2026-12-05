@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { loadCart, saveCart } from '../utils/cartStorage.js'
 import { CartContext } from './CartContext.js'
+import { storePromo } from '../utils/promoStorage.js'
 import { useCatalog } from './CatalogContext.js'
 
 function CartProvider({ children }) {
@@ -56,7 +57,7 @@ function CartProvider({ children }) {
   function removeFromCart(id) {
     setCartItems(prev => prev.filter(item => item.variantId !== Number(id)))
   }
-  function clearCart() { setCartItems([]) }
+  function clearCart() { setCartItems([]); storePromo('') }
   const value = { lines, unavailable, count, total, getQuantity, getVariantQuantity, addToCart, addVariantToCart, changeQuantity, setQuantity, removeFromCart, clearCart }
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>
 }
