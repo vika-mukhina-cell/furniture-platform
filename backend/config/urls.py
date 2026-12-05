@@ -3,7 +3,10 @@ from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import include, path
 
+from orders.promo_api import PromoCheckView
+
 urlpatterns = [
+    path("api/promo/check/", PromoCheckView.as_view()),
     path("api/staff/", include("orders.staff_api")),
     path("admin/", admin.site.urls),
     path("api/catalog/", include("catalog.api")),

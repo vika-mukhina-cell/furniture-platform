@@ -104,7 +104,10 @@ class StaffProductViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, mixi
         return Response(payload.data)
 
 
+from .promo_api import StaffPromoViewSet
+
 router = DefaultRouter()
+router.register("promos", StaffPromoViewSet, basename="staff-promos")
 router.register("orders", StaffOrderViewSet, basename="staff-orders")
 router.register("products", StaffProductViewSet, basename="staff-products")
 urlpatterns = router.urls
