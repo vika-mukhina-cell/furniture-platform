@@ -170,3 +170,27 @@ def cancel_order(user, order_id, *, allow_processing=False):
         )
     order.refresh_from_db()
     return order
+
+
+
+STATUS_TRANSITIONS = {
+    "new": ("processing", "cancelled"),
+    "processing": ("shipped", "cancelled"),
+    "shipped": ("completed",),
+    "completed": (),
+    "cancelled": (),
+}
+
+
+@transaction.atomic
+def change_order_status(order_id, new_status):
+    order = Order.objects.select_for_update().get(pk=order_id)
+    previous = order.status
+    if new_status not in STATUS_TRANSITIONS.get(previous, ()):
+        raise ValueError("Недопустимый переход статуса заказа.")
+    if new_status == "cancelled":
+        return cancel_order(order.user, order.pk, allow_processing=True)
+    if Order.objects.filter(pk=order.pk, status=previous).update(status=new_status) != 1:
+        raise ValueError("Статус уже изменился. Обновите список заказов.")
+    order.refresh_from_db()
+    return order

@@ -1,10 +1,10 @@
-
 from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import include, path
 
 urlpatterns = [
+    path("api/staff/", include("orders.staff_api")),
     path("admin/", admin.site.urls),
     path("api/catalog/", include("catalog.api")),
     path("api/auth/", include("accounts.api")),
