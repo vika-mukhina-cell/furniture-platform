@@ -1,3 +1,4 @@
+import ThemeSwitch from './ThemeSwitch.jsx'
 import { Link, NavLink } from 'react-router'
 import { useAuth } from '../context/AuthContext.js'
 import { useCart } from '../context/CartContext.js'
@@ -31,7 +32,7 @@ function Header() {
         ) : (
           <NavLink to="/login">Войти</NavLink>
         )}
-      </nav>
+      <ThemeSwitch /></nav>
     </header>
   )
 }

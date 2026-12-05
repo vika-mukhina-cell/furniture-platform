@@ -617,3 +617,20 @@ a.title-link:hover {
 .staff-variant label,.staff-form label { display:grid; gap:5px; margin:10px 0; }
 .staff-panel input:not([type=checkbox]),.staff-panel select,.staff-panel textarea { max-width:100%; width:100%; box-sizing:border-box; }
 .staff-action { display:inline-block; padding:10px 14px; border:1px solid currentColor; border-radius:8px; }
+
+
+/* Final color themes */
+:root { color-scheme: light; --shop-bg:#f5f7fa; --shop-surface:#fff; --shop-text:#172033; --shop-muted:#475569; --shop-border:#a4afbf; --shop-link:#194a86; --shop-button:#194a86; --shop-on-button:#fff; --shop-error:#a61b29; --shop-success:#126438; }
+:root[data-theme="dark"] { color-scheme:dark; --shop-bg:#111827; --shop-surface:#1f2937; --shop-text:#f3f4f6; --shop-muted:#cbd5e1; --shop-border:#8290a4; --shop-link:#a7d0ff; --shop-button:#b8d7ff; --shop-on-button:#10213a; --shop-error:#ffb5bb; --shop-success:#a0e9b9; }
+body { background:var(--shop-bg); color:var(--shop-text); }
+.card,.details,.checkout,.cart,.filters,.staff-tile,.staff-panel,.order-card,.empty { background:var(--shop-surface); color:var(--shop-text); border-color:var(--shop-border); }
+.card-price,.cart-total,.card-stock,.card-incart,.card-category,.muted,.footer { color:var(--shop-muted); }
+main a { color:var(--shop-link); }
+button { background:var(--shop-button); color:var(--shop-on-button); }
+button:disabled { opacity:.65; }
+input:not([type=checkbox]),select,textarea { background:var(--shop-surface); color:var(--shop-text); border-color:var(--shop-border); max-width:100%; box-sizing:border-box; }
+.error,.out { color:var(--shop-error); }.success { color:var(--shop-success); }
+.theme-switch { display:flex; align-items:center; gap:6px; font-size:.85rem; }
+.theme-switch select { max-width:140px; }
+:focus-visible { outline:3px solid var(--shop-link); outline-offset:3px; }
+@media (max-width:600px) { .header,.nav,.cart-actions,.filters { flex-wrap:wrap; } .header,.container,.staff-panel { width:100%; box-sizing:border-box; min-width:0; } .nav { gap:8px; } .brand { white-space:normal; overflow-wrap:anywhere; } .checkout,.details,.cart,.card { max-width:100%; min-width:0; box-sizing:border-box; overflow-wrap:anywhere; } .cart-row,.cart-item { flex-wrap:wrap; } img { max-width:100%; } }

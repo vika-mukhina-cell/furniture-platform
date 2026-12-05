@@ -1,3 +1,4 @@
+import ThemeSwitch from '../../components/ThemeSwitch.jsx'
 import { Link, NavLink, Outlet } from 'react-router'
 import { useAuth } from '../../context/AuthContext.js'
 
@@ -15,7 +16,7 @@ export default function StaffLayout() {
           <Link to="/">Витрина</Link>
           <span>{user.username}</span>
           <button type="button" className="nav-logout" onClick={logout}>Выйти</button>
-        </nav>
+        <ThemeSwitch /></nav>
       </header>
       <main className="container"><Outlet /></main>
     </>
