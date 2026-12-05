@@ -279,3 +279,19 @@ class ShopApiTests(APITestCase):
         self.assertFalse(Order.objects.exists())
         self.variant.refresh_from_db()
         self.assertEqual(self.variant.stock, 5)
+
+    def test_profile_can_update_but_cannot_change_role(self):
+        self.assertEqual(self.client.get("/api/auth/me/").status_code, 401)
+        self.client.force_authenticate(self.buyer)
+        response = self.client.patch("/api/auth/me/", {
+            "first_name": "Анна", "last_name": "Смирнова",
+            "email": "anna@example.test", "role": "admin",
+            "username": "changed", "is_manager": True,
+        }, format="json")
+        self.assertEqual(response.status_code, 200, response.data)
+        self.buyer.refresh_from_db()
+        self.assertEqual(self.buyer.first_name, "Анна")
+        self.assertEqual(self.buyer.last_name, "Смирнова")
+        self.assertEqual(self.buyer.email, "anna@example.test")
+        self.assertEqual(self.buyer.role, "buyer")
+        self.assertEqual(self.buyer.username, "anna")
