@@ -22,6 +22,9 @@ function Header() {
           <>
             <NavLink to="/orders">Мои заказы</NavLink>
             <NavLink to="/profile">Профиль</NavLink>
+            {(user.is_manager || user.role === 'manager' || user.role === 'admin') && (
+              <NavLink to="/staff">Рабочее место</NavLink>
+            )}
             <span className="nav-user">{user.username}</span>
             <button type="button" className="nav-logout" onClick={logout}>Выйти</button>
           </>
