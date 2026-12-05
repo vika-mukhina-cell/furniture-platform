@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router'
 import Cart from '../components/Cart.jsx'
 import CatalogStatus from '../components/CatalogStatus.jsx'
 import { useCart } from '../context/CartContext.js'

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useLocation, useParams } from 'react-router-dom'
+import { Link, useLocation, useParams } from 'react-router'
 import { fetchProduct } from '../api.js'
 import VariantPicker from '../components/VariantPicker.jsx'
 import ProductImage from '../components/ProductImage.jsx'

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Navigate, useNavigate } from 'react-router-dom'
+import { Navigate, useNavigate } from 'react-router'
 import { createOrder } from '../api.js'
 import CatalogStatus from '../components/CatalogStatus.jsx'
 import CheckoutForm from '../components/CheckoutForm.jsx'

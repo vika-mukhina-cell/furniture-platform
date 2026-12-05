@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom'
+import { Link } from 'react-router'
 import { useCart } from '../context/CartContext.js'
 import { formatPrice } from '../utils/format.js'
 

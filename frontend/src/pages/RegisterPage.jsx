@@ -1,6 +1,6 @@
 import FieldError from '../components/FieldError.jsx'
 import { useState } from 'react'
-import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
+import { Link, Navigate, useLocation, useNavigate } from 'react-router'
 import { useAuth } from '../context/AuthContext.js'
 
 const initialForm = { username: '', email: '', password: '', password2: '' }

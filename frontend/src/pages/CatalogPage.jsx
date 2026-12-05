@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router'
 import Filters from '../components/Filters.jsx'
 import ProductList from '../components/ProductList.jsx'
 import CatalogStatus from '../components/CatalogStatus.jsx'

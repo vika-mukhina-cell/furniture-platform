@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom'
+import { Link } from 'react-router'
 
 export default function ForbiddenPage() {
   return <section className="details narrow"><h2>Нет доступа</h2><p>Раздел доступен сотрудникам магазина.</p><Link to="/">На главную</Link></section>

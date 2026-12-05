@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useLocation, useParams } from 'react-router-dom'
+import { Link, useLocation, useParams } from 'react-router'
 import { fetchOrder, cancelOrder } from '../api.js'
 import { useCatalog } from '../context/CatalogContext.js'
 import { formatPrice } from '../utils/format.js'
