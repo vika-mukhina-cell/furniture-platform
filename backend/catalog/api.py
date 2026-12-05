@@ -1,3 +1,8 @@
+from django.urls import path
+from rest_framework.views import APIView
+from rest_framework.response import Response
+from django.db.models import Exists, OuterRef
+from .models import ProductVariant
 from django.db.models import Min, Sum, Q, DecimalField, IntegerField
 from django.db.models.functions import Coalesce
 from rest_framework import filters
@@ -63,6 +68,17 @@ class ProductViewSet(viewsets.ReadOnlyModelViewSet):
             queryset = queryset.filter(Q(category__name=category) | Q(category__slug=category))
         if self.request.query_params.get("stock") == "1":
             queryset = queryset.filter(catalog_stock__gt=0)
+        material = self.request.query_params.get("material")
+        color = self.request.query_params.get("color")
+        if material or color:
+            variant_matches = ProductVariant.objects.filter(product_id=OuterRef("pk"))
+            if material:
+                variant_matches = variant_matches.filter(material__name=material)
+            if color:
+                variant_matches = variant_matches.filter(color=color)
+            if self.request.query_params.get("stock") == "1":
+                variant_matches = variant_matches.filter(stock__gt=0)
+            queryset = queryset.filter(Exists(variant_matches))
         ordering = {
             "price-asc": ("catalog_price", "id"),
             "price-desc": ("-catalog_price", "id"),
@@ -77,4 +93,12 @@ router.register("categories", CategoryViewSet)
 router.register("materials", MaterialViewSet)
 router.register("products", ProductViewSet)
 
-urlpatterns = router.urls
+class ColorListView(APIView):
+    permission_classes = [permissions.AllowAny]
+
+    def get(self, request):
+        colors = ProductVariant.objects.filter(product__is_active=True).order_by("color").values_list("color", flat=True).distinct()
+        return Response(list(colors))
+
+
+urlpatterns = [path("colors/", ColorListView.as_view(), name="catalog-colors")] + router.urls
