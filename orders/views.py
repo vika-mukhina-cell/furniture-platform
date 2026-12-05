@@ -146,33 +146,16 @@ from catalog.models import ProductVariant
 @login_required
 @require_POST
 def order_cancel(request, order_id):
-    with transaction.atomic():
-        order = get_object_or_404(
-            Order.objects.select_for_update(),
-            id=order_id,
-            user=request.user
-        )
+    from django.http import Http404
+    from .services import cancel_order
 
-        if order.status not in ("new", "processing"):
-            messages.error(
-                request,
-                "Этот заказ уже нельзя отменить."
-            )
-            return redirect("orders:detail", order_id=order.id)
+    try:
+        order = cancel_order(request.user, order_id, allow_processing=True)
+    except Order.DoesNotExist as error:
+        raise Http404("Заказ не найден.") from error
+    except ValueError as error:
+        messages.error(request, str(error))
+        return redirect("orders:detail", order_id=order_id)
 
-        for item in order.items.all():
-            ProductVariant.objects.filter(
-                pk=item.variant_id
-            ).update(
-                stock=F("stock") + item.quantity
-            )
-
-        order.status = "cancelled"
-        order.save(update_fields=["status"])
-
-    messages.success(
-        request,
-        f"Заказ №{order.id} отменён. Товары возвращены на склад."
-    )
-
+    messages.success(request, f"Заказ №{order.id} отменён. Товары возвращены на склад.")
     return redirect("orders:detail", order_id=order.id)

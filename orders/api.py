@@ -1,4 +1,9 @@
-﻿from rest_framework import mixins, permissions, viewsets
+from rest_framework.decorators import action
+from rest_framework.response import Response
+from rest_framework import status
+from .services import cancel_order
+
+from rest_framework import mixins, permissions, viewsets
 from rest_framework.routers import DefaultRouter
 
 from .models import DeliveryZone
@@ -28,6 +33,16 @@ class OrderViewSet(
             .select_related("delivery_zone", "promo_code")
             .prefetch_related("items__variant")
         )
+
+
+    @action(detail=True, methods=["post"])
+    def cancel(self, request, pk=None):
+        order = self.get_object()
+        try:
+            order = cancel_order(request.user, order.pk)
+        except ValueError as error:
+            return Response({"detail": str(error)}, status=status.HTTP_400_BAD_REQUEST)
+        return Response(self.get_serializer(order).data)
 
 
 router = DefaultRouter()

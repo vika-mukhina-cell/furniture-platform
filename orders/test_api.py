@@ -1,4 +1,4 @@
-﻿from decimal import Decimal
+from decimal import Decimal
 
 from rest_framework.test import APITestCase
 
@@ -241,3 +241,30 @@ class ShopApiTests(APITestCase):
             ).status_code,
             404,
         )
+
+    def test_cancel_order_returns_stock_and_cannot_repeat(self):
+        self.client.force_authenticate(self.buyer)
+        response = self.order(2)
+        self.assertEqual(response.status_code, 201, response.data)
+        url = f"/api/orders/{response.data['id']}/cancel/"
+        self.client.force_authenticate(self.other)
+        self.assertEqual(self.client.post(url).status_code, 404)
+        self.client.force_authenticate(self.buyer)
+        response = self.client.post(url)
+        self.assertEqual(response.status_code, 200, response.data)
+        self.assertEqual(response.data["status"], "cancelled")
+        self.variant.refresh_from_db()
+        self.assertEqual(self.variant.stock, 5)
+        self.assertEqual(self.client.post(url).status_code, 400)
+        self.variant.refresh_from_db()
+        self.assertEqual(self.variant.stock, 5)
+
+    def test_cancel_rejects_non_new_order(self):
+        self.client.force_authenticate(self.buyer)
+        response = self.order(1)
+        self.assertEqual(response.status_code, 201, response.data)
+        order_id = response.data["id"]
+        Order.objects.filter(pk=order_id).update(status=Order.Status.PROCESSING)
+        self.assertEqual(self.client.post(f"/api/orders/{order_id}/cancel/").status_code, 400)
+        self.variant.refresh_from_db()
+        self.assertEqual(self.variant.stock, 4)

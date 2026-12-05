@@ -1,4 +1,4 @@
-﻿from decimal import Decimal
+from decimal import Decimal
 
 from django.db import transaction
 from django.db.models import F
@@ -148,4 +148,25 @@ def place_order(user, order_data, cart_lines):
                 "Попробуйте оформить заказ ещё раз."
             )
 
+    return order
+
+@transaction.atomic
+def cancel_order(user, order_id, *, allow_processing=False):
+    """Cancel an owned order once, and return all of its items to stock."""
+    order = Order.objects.select_for_update().get(pk=order_id, user=user)
+    allowed = [Order.Status.NEW]
+    if allow_processing:
+        allowed.append(Order.Status.PROCESSING)
+    if order.status not in allowed:
+        raise ValueError("Этот заказ уже нельзя отменить.")
+    updated = Order.objects.filter(pk=order.pk, status__in=allowed).update(
+        status=Order.Status.CANCELLED
+    )
+    if updated != 1:
+        raise ValueError("Этот заказ уже нельзя отменить.")
+    for item in order.items.all():
+        ProductVariant.objects.filter(pk=item.variant_id).update(
+            stock=F("stock") + item.quantity
+        )
+    order.refresh_from_db()
     return order
