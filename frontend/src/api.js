@@ -159,3 +159,11 @@ export function cancelOrder(id) {
 export function updateProfile(data) {
   return request('/api/auth/me/', { method: 'PATCH', body: data })
 }
+
+export function fetchMaterials() {
+  return request('/api/catalog/materials/')
+}
+
+export function fetchColors() {
+  return request('/api/catalog/colors/')
+}
