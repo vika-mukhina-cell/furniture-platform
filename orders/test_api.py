@@ -268,3 +268,14 @@ class ShopApiTests(APITestCase):
         self.assertEqual(self.client.post(f"/api/orders/{order_id}/cancel/").status_code, 400)
         self.variant.refresh_from_db()
         self.assertEqual(self.variant.stock, 4)
+
+    def test_invalid_promo_reports_field(self):
+        self.client.force_authenticate(self.buyer)
+        data = self.order_data(1)
+        data["promo_code"] = "INVALID-TEST-CODE"
+        response = self.client.post("/api/orders/", data, format="json")
+        self.assertEqual(response.status_code, 400, response.data)
+        self.assertIn("promo_code", response.data)
+        self.assertFalse(Order.objects.exists())
+        self.variant.refresh_from_db()
+        self.assertEqual(self.variant.stock, 5)

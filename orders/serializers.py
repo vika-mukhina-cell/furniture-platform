@@ -1,4 +1,4 @@
-﻿from rest_framework import serializers
+from rest_framework import serializers
 
 from catalog.models import ProductVariant
 from .models import Order, OrderItem, DeliveryZone
@@ -172,6 +172,8 @@ class OrderSerializer(serializers.ModelSerializer):
                 {"detail": str(error)}
             )
         except ValueError as error:
+            if "промокод" in str(error).lower():
+                raise serializers.ValidationError({"promo_code": str(error)})
             raise serializers.ValidationError(
                 {"detail": str(error)}
             )
