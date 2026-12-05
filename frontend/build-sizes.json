@@ -1,0 +1,12 @@
+{
+  "before": {
+    "entry_bytes": 312134,
+    "total_bytes": 312134,
+    "chunks": 1
+  },
+  "after": {
+    "entry_bytes": 293283,
+    "total_bytes": 316853,
+    "chunks": 10
+  }
+}

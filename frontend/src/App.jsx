@@ -1,29 +1,37 @@
-import StaffProductEdit from './pages/staff/StaffProductEdit.jsx'
-import StaffProducts from './pages/staff/StaffProducts.jsx'
-import StaffOrders from './pages/staff/StaffOrders.jsx'
-import StaffHome from './pages/staff/StaffHome.jsx'
+import { lazy, Suspense } from 'react'
+import ErrorBoundary from './components/ErrorBoundary.jsx'
+
 import RequireStaff from './components/RequireStaff.jsx'
 import StaffLayout from './pages/staff/StaffLayout.jsx'
-import StaffPromos from './pages/staff/StaffPromos.jsx'
+
 import ForbiddenPage from './pages/ForbiddenPage.jsx'
 import ProfilePage from './pages/ProfilePage.jsx'
-import MyOrdersPage from './pages/MyOrdersPage.jsx'
+
 import { Route, Routes } from 'react-router'
 import Layout from './components/Layout.jsx'
 import RequireAuth from './components/RequireAuth.jsx'
 import CatalogPage from './pages/CatalogPage.jsx'
 import ProductPage from './pages/ProductPage.jsx'
 import CartPage from './pages/CartPage.jsx'
-import CheckoutPage from './pages/CheckoutPage.jsx'
+
 import LoginPage from './pages/LoginPage.jsx'
 import RegisterPage from './pages/RegisterPage.jsx'
-import OrderPage from './pages/OrderPage.jsx'
+
 import NotFoundPage from './pages/NotFoundPage.jsx'
 import './App.css'
 
+const StaffHome = lazy(() => import('./pages/staff/StaffHome.jsx'))
+const StaffOrders = lazy(() => import('./pages/staff/StaffOrders.jsx'))
+const StaffProducts = lazy(() => import('./pages/staff/StaffProducts.jsx'))
+const StaffProductEdit = lazy(() => import('./pages/staff/StaffProductEdit.jsx'))
+const StaffPromos = lazy(() => import('./pages/staff/StaffPromos.jsx'))
+const CheckoutPage = lazy(() => import('./pages/CheckoutPage.jsx'))
+const OrderPage = lazy(() => import('./pages/OrderPage.jsx'))
+const MyOrdersPage = lazy(() => import('./pages/MyOrdersPage.jsx'))
+
 function App() {
   return (
-    <Routes>
+    <ErrorBoundary><Suspense fallback={<p className="empty">Загрузка страницы…</p>}><Routes>
       <Route element={<RequireStaff />}>
         <Route path="staff" element={<StaffLayout />}>
           <Route index element={<StaffHome />} />
@@ -49,7 +57,7 @@ function App() {
         </Route>
         <Route path="*" element={<NotFoundPage />} />
       </Route>
-    </Routes>
+    </Routes></Suspense></ErrorBoundary>
   )
 }
 
